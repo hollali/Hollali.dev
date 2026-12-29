@@ -349,60 +349,117 @@ function Floppy({ accent }: ModelProps) {
   );
 }
 
-function Desk({ accent }: ModelProps) {
+function CodeScreen({
+  position,
+  rotation = [0, 0, 0],
+  width = 1.3,
+  height = 0.72,
+  accent,
+}: {
+  position: [number, number, number];
+  rotation?: [number, number, number];
+  width?: number;
+  height?: number;
+  accent: string;
+}) {
+  const lines: { x: number; y: number; w: number; c: string; o: number }[] = [
+    { x: -0.28, y: 0.22, w: 0.22, c: '#c792ea', o: 0.9 },
+    { x: -0.14, y: 0.22, w: 0.34, c: accent, o: 0.85 },
+    { x: -0.32, y: 0.14, w: 0.16, c: '#82aaff', o: 0.85 },
+    { x: -0.18, y: 0.14, w: 0.28, c: '#f6c177', o: 0.8 },
+    { x: -0.24, y: 0.06, w: 0.42, c: '#9ccfd8', o: 0.75 },
+    { x: -0.24, y: -0.02, w: 0.18, c: accent, o: 0.8 },
+    { x: -0.08, y: -0.02, w: 0.22, c: '#f6c177', o: 0.75 },
+    { x: -0.32, y: -0.10, w: 0.12, c: '#c792ea', o: 0.8 },
+    { x: -0.16, y: -0.10, w: 0.36, c: '#82aaff', o: 0.7 },
+    { x: -0.24, y: -0.18, w: 0.3, c: '#9ccfd8', o: 0.65 },
+    { x: -0.32, y: -0.26, w: 0.14, c: accent, o: 0.7 },
+  ];
   return (
-    <group rotation={[0.18, -0.5, 0]} position={[0, -0.25, 0]}>
+    <group position={position} rotation={rotation}>
+      <mesh>
+        <boxGeometry args={[width + 0.14, height + 0.14, 0.08]} />
+        <meshStandardMaterial color="#171717" metalness={0.35} roughness={0.45} />
+      </mesh>
+      <mesh position={[0, 0, 0.045]}>
+        <planeGeometry args={[width, height]} />
+        <meshStandardMaterial color="#071018" emissive={accent} emissiveIntensity={0.18} roughness={0.2} />
+      </mesh>
+      {lines.map((l, i) => (
+        <mesh key={i} position={[l.x + (width - 1.3) * 0.0, l.y, 0.05]}>
+          <planeGeometry args={[Math.min(l.w, width - 0.2), 0.022]} />
+          <meshBasicMaterial color={l.c} transparent opacity={l.o} />
+        </mesh>
+      ))}
+      {/* cursor */}
+      <mesh position={[0.18, -0.26, 0.052]}>
+        <planeGeometry args={[0.018, 0.05]} />
+        <meshBasicMaterial color={accent} transparent opacity={0.9} />
+      </mesh>
+    </group>
+  );
+}
+
+function Desk({ accent }: ModelProps) {
+  const groundY = -1.5;
+  return (
+    <group rotation={[0.16, -0.48, 0]} position={[0, -0.1, 0]}>
+      {/* Ground */}
+      <mesh position={[0, groundY, 0.2]} rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[7, 5]} />
+        <meshStandardMaterial color="#0c0c0c" roughness={0.95} metalness={0.05} />
+      </mesh>
+      <mesh position={[0, groundY + 0.01, 0.2]} rotation={[-Math.PI / 2, 0, 0]}>
+        <ringGeometry args={[1.8, 2.3, 64]} />
+        <meshBasicMaterial color={accent} transparent opacity={0.08} />
+      </mesh>
+
       {/* Desk / table */}
-      <mesh position={[0, -0.6, 0]}>
-        <boxGeometry args={[3.0, 0.1, 1.45]} />
+      <mesh position={[0, -0.55, 0]}>
+        <boxGeometry args={[4.4, 0.1, 1.6]} />
         <meshStandardMaterial color="#2a211c" roughness={0.72} metalness={0.12} />
       </mesh>
       {/* desk legs */}
       {([
-        [-1.35, -1.05, -0.6],
-        [1.35, -1.05, -0.6],
-        [-1.35, -1.05, 0.6],
-        [1.35, -1.05, 0.6],
+        [-2.0, -1.05, -0.65],
+        [2.0, -1.05, -0.65],
+        [-2.0, -1.05, 0.65],
+        [2.0, -1.05, 0.65],
       ] as [number, number, number][]).map((p, i) => (
         <mesh key={i} position={p}>
-          <boxGeometry args={[0.1, 0.82, 0.1]} />
+          <boxGeometry args={[0.1, 0.9, 0.1]} />
           <meshStandardMaterial color="#1a1411" metalness={0.35} roughness={0.5} />
         </mesh>
       ))}
       {/* desk front accent strip */}
-      <mesh position={[0, -0.62, 0.72]}>
-        <boxGeometry args={[2.9, 0.04, 0.04]} />
+      <mesh position={[0, -0.58, 0.8]}>
+        <boxGeometry args={[4.25, 0.04, 0.04]} />
         <meshStandardMaterial color={accent} emissive={accent} emissiveIntensity={1.4} />
       </mesh>
 
-      {/* Monitor */}
-      <group position={[0, -0.1, -0.35]}>
-        <mesh position={[0, 0.45, 0]}>
-          <boxGeometry args={[1.45, 0.86, 0.08]} />
-          <meshStandardMaterial color="#171717" metalness={0.35} roughness={0.45} />
-        </mesh>
-        <mesh position={[0, 0.45, 0.045]}>
-          <planeGeometry args={[1.3, 0.72]} />
-          <meshStandardMaterial color="#071018" emissive={accent} emissiveIntensity={0.4} roughness={0.2} />
-        </mesh>
-        {[0.62, 0.54, 0.46, 0.38, 0.3].map((y, i) => (
-          <mesh key={i} position={[-0.18 + (i % 2) * 0.05, y, 0.05]}>
-            <planeGeometry args={[0.82 - i * 0.09, 0.025]} />
-            <meshBasicMaterial color={accent} transparent opacity={0.42 - i * 0.05} />
-          </mesh>
+      {/* Triple monitors */}
+      <group position={[0, -0.27, -0.35]}>
+        <CodeScreen position={[0, 0.45, 0]} accent={accent} width={1.45} height={0.8} />
+        <CodeScreen position={[-1.62, 0.43, 0.18]} rotation={[0, 0.38, 0]} accent={accent} width={1.25} height={0.72} />
+        <CodeScreen position={[1.62, 0.43, 0.18]} rotation={[0, -0.38, 0]} accent={accent} width={1.25} height={0.72} />
+
+        {/* monitor stands */}
+        {[0, -1.62, 1.62].map((x, i) => (
+          <group key={i} position={[x, 0, i === 0 ? 0 : 0.18]} rotation={[0, i === 0 ? 0 : i === 1 ? 0.38 : -0.38, 0]}>
+            <mesh position={[0, -0.08, 0]}>
+              <boxGeometry args={[0.12, 0.28, 0.08]} />
+              <meshStandardMaterial color="#1d1d1d" metalness={0.5} roughness={0.35} />
+            </mesh>
+            <mesh position={[0, -0.23, 0.02]}>
+              <boxGeometry args={[0.55, 0.04, 0.28]} />
+              <meshStandardMaterial color="#1d1d1d" metalness={0.5} roughness={0.35} />
+            </mesh>
+          </group>
         ))}
-        <mesh position={[0, -0.05, 0]}>
-          <boxGeometry args={[0.12, 0.25, 0.08]} />
-          <meshStandardMaterial color="#1d1d1d" metalness={0.5} roughness={0.35} />
-        </mesh>
-        <mesh position={[0, -0.18, 0.02]}>
-          <boxGeometry args={[0.6, 0.04, 0.3]} />
-          <meshStandardMaterial color="#1d1d1d" metalness={0.5} roughness={0.35} />
-        </mesh>
       </group>
 
       {/* PC tower */}
-      <group position={[1.1, -0.08, -0.15]}>
+      <group position={[2.0, -0.105, -0.1]}>
         <mesh position={[0, 0.08, 0]}>
           <boxGeometry args={[0.52, 0.95, 0.9]} />
           <meshStandardMaterial color="#141414" metalness={0.35} roughness={0.45} />
@@ -434,20 +491,20 @@ function Desk({ accent }: ModelProps) {
       </group>
 
       {/* Keyboard */}
-      <group position={[0, -0.52, 0.18]}>
+      <group position={[0, -0.47, 0.28]}>
         <mesh>
-          <boxGeometry args={[0.9, 0.05, 0.34]} />
+          <boxGeometry args={[0.95, 0.05, 0.36]} />
           <meshStandardMaterial color="#1b1b1b" metalness={0.4} roughness={0.5} />
         </mesh>
         {Array.from({ length: 4 }).map((_, row) =>
-          Array.from({ length: 10 }).map((__, col) => {
+          Array.from({ length: 11 }).map((__, col) => {
             const isWasd =
               (row === 1 && col === 2) ||
               (row === 2 && col === 1) ||
               (row === 2 && col === 2) ||
               (row === 2 && col === 3);
             return (
-              <mesh key={`${row}-${col}`} position={[-0.36 + col * 0.078, 0.035, -0.1 + row * 0.065]}>
+              <mesh key={`${row}-${col}`} position={[-0.4 + col * 0.078, 0.035, -0.1 + row * 0.065]}>
                 <boxGeometry args={[0.058, 0.02, 0.046]} />
                 <meshStandardMaterial
                   color={isWasd ? accent : "#3a3a3a"}
@@ -462,13 +519,13 @@ function Desk({ accent }: ModelProps) {
       </group>
 
       {/* Mouse + pad */}
-      <group position={[0.78, -0.52, 0.2]}>
+      <group position={[0.9, -0.47, 0.28]}>
         <mesh position={[0, 0.005, 0]}>
-          <boxGeometry args={[0.75, 0.01, 0.48]} />
+          <boxGeometry args={[0.8, 0.01, 0.5]} />
           <meshStandardMaterial color="#111111" roughness={0.9} />
         </mesh>
         <mesh position={[0, 0.011, 0]}>
-          <boxGeometry args={[0.73, 0.002, 0.46]} />
+          <boxGeometry args={[0.78, 0.002, 0.48]} />
           <meshStandardMaterial color={accent} emissive={accent} emissiveIntensity={0.2} transparent opacity={0.35} />
         </mesh>
         <mesh position={[0.12, 0.04, 0.02]}>
@@ -482,68 +539,72 @@ function Desk({ accent }: ModelProps) {
       </group>
 
       {/* Gaming chair (facing the desk/monitor) */}
-      <group position={[0, -0.68, 1.05]} rotation={[0, Math.PI, 0]}>
-        <mesh position={[0, 0.42, 0]}>
-          <boxGeometry args={[0.86, 0.14, 0.82]} />
+      <group position={[0, groundY + 0.175, 1.2]} rotation={[0, Math.PI, 0]}>
+        {/* seat */}
+        <mesh position={[0, 0.52, 0]}>
+          <boxGeometry args={[0.9, 0.14, 0.84]} />
           <meshStandardMaterial color="#1a1a1a" roughness={0.72} />
         </mesh>
-        <mesh position={[-0.4, 0.5, 0]}>
-          <boxGeometry args={[0.1, 0.12, 0.78]} />
+        <mesh position={[-0.42, 0.6, 0]}>
+          <boxGeometry args={[0.1, 0.12, 0.8]} />
           <meshStandardMaterial color="#232323" roughness={0.72} />
         </mesh>
-        <mesh position={[0.4, 0.5, 0]}>
-          <boxGeometry args={[0.1, 0.12, 0.78]} />
+        <mesh position={[0.42, 0.6, 0]}>
+          <boxGeometry args={[0.1, 0.12, 0.8]} />
           <meshStandardMaterial color="#232323" roughness={0.72} />
         </mesh>
-        <mesh position={[0, 0.5, 0.39]}>
-          <boxGeometry args={[0.7, 0.02, 0.04]} />
+        <mesh position={[0, 0.6, 0.4]}>
+          <boxGeometry args={[0.72, 0.02, 0.04]} />
           <meshStandardMaterial color={accent} emissive={accent} emissiveIntensity={1.1} />
         </mesh>
 
-        <mesh position={[0, 1.05, -0.36]} rotation={[-0.1, 0, 0]}>
-          <boxGeometry args={[0.78, 1.2, 0.14]} />
+        {/* backrest */}
+        <mesh position={[0, 1.18, -0.36]} rotation={[-0.1, 0, 0]}>
+          <boxGeometry args={[0.8, 1.28, 0.14]} />
           <meshStandardMaterial color="#1a1a1a" roughness={0.72} />
         </mesh>
-        <mesh position={[-0.36, 1.05, -0.34]} rotation={[-0.1, 0, 0]}>
-          <boxGeometry args={[0.1, 1.15, 0.12]} />
+        <mesh position={[-0.37, 1.18, -0.34]} rotation={[-0.1, 0, 0]}>
+          <boxGeometry args={[0.1, 1.22, 0.12]} />
           <meshStandardMaterial color="#232323" roughness={0.72} />
         </mesh>
-        <mesh position={[0.36, 1.05, -0.34]} rotation={[-0.1, 0, 0]}>
-          <boxGeometry args={[0.1, 1.15, 0.12]} />
+        <mesh position={[0.37, 1.18, -0.34]} rotation={[-0.1, 0, 0]}>
+          <boxGeometry args={[0.1, 1.22, 0.12]} />
           <meshStandardMaterial color="#232323" roughness={0.72} />
         </mesh>
-        <mesh position={[0, 1.68, -0.42]} rotation={[-0.1, 0, 0]}>
-          <boxGeometry args={[0.56, 0.28, 0.12]} />
+        <mesh position={[0, 1.84, -0.43]} rotation={[-0.1, 0, 0]}>
+          <boxGeometry args={[0.58, 0.3, 0.12]} />
           <meshStandardMaterial color="#202020" roughness={0.72} />
         </mesh>
-        <mesh position={[-0.13, 1.05, -0.285]} rotation={[-0.1, 0, 0]}>
-          <boxGeometry args={[0.05, 1.0, 0.01]} />
+        <mesh position={[-0.14, 1.18, -0.285]} rotation={[-0.1, 0, 0]}>
+          <boxGeometry args={[0.05, 1.05, 0.01]} />
           <meshStandardMaterial color={accent} emissive={accent} emissiveIntensity={1.2} />
         </mesh>
-        <mesh position={[0.13, 1.05, -0.285]} rotation={[-0.1, 0, 0]}>
-          <boxGeometry args={[0.05, 1.0, 0.01]} />
+        <mesh position={[0.14, 1.18, -0.285]} rotation={[-0.1, 0, 0]}>
+          <boxGeometry args={[0.05, 1.05, 0.01]} />
           <meshStandardMaterial color={accent} emissive={accent} emissiveIntensity={1.2} />
         </mesh>
-        <mesh position={[0, 0.82, -0.27]} rotation={[-0.1, 0, 0]}>
-          <boxGeometry args={[0.42, 0.18, 0.1]} />
+        <mesh position={[0, 0.92, -0.27]} rotation={[-0.1, 0, 0]}>
+          <boxGeometry args={[0.44, 0.18, 0.1]} />
           <meshStandardMaterial color={accent} emissive={accent} emissiveIntensity={0.25} roughness={0.8} />
         </mesh>
 
-        {([-0.5, 0.5] as number[]).map((x, i) => (
+        {/* armrests */}
+        {([-0.52, 0.52] as number[]).map((x, i) => (
           <group key={i} position={[x, 0, 0]}>
-            <mesh position={[0, 0.62, -0.05]}>
-              <boxGeometry args={[0.08, 0.32, 0.08]} />
+            <mesh position={[0, 0.72, -0.05]}>
+              <boxGeometry args={[0.08, 0.34, 0.08]} />
               <meshStandardMaterial color="#2a2a2a" metalness={0.5} roughness={0.35} />
             </mesh>
-            <mesh position={[0, 0.8, 0.02]}>
-              <boxGeometry args={[0.14, 0.05, 0.44]} />
+            <mesh position={[0, 0.9, 0.02]}>
+              <boxGeometry args={[0.14, 0.05, 0.46]} />
               <meshStandardMaterial color="#1f1f1f" roughness={0.72} />
             </mesh>
           </group>
         ))}
 
-        <mesh position={[0, 0.2, 0]}>
-          <cylinderGeometry args={[0.07, 0.09, 0.42, 16]} />
+        {/* pedestal + base */}
+        <mesh position={[0, 0.25, 0]}>
+          <cylinderGeometry args={[0.07, 0.09, 0.52, 16]} />
           <meshStandardMaterial color="#8a8a8a" metalness={0.8} roughness={0.2} />
         </mesh>
         <mesh position={[0, -0.02, 0]}>
@@ -552,12 +613,12 @@ function Desk({ accent }: ModelProps) {
         </mesh>
         {Array.from({ length: 5 }).map((_, i) => {
           const angle = (i / 5) * Math.PI * 2;
-          const x = Math.sin(angle) * 0.36;
-          const z = Math.cos(angle) * 0.36;
+          const x = Math.sin(angle) * 0.38;
+          const z = Math.cos(angle) * 0.38;
           return (
             <group key={i}>
               <mesh position={[x / 2, -0.04, z / 2]} rotation={[0, -angle, Math.PI / 2]}>
-                <cylinderGeometry args={[0.035, 0.04, 0.4, 10]} />
+                <cylinderGeometry args={[0.035, 0.04, 0.42, 10]} />
                 <meshStandardMaterial color="#8a8a8a" metalness={0.8} roughness={0.25} />
               </mesh>
               <mesh position={[x, -0.1, z]} rotation={[Math.PI / 2, 0, angle]}>
@@ -568,11 +629,6 @@ function Desk({ accent }: ModelProps) {
           );
         })}
       </group>
-
-      <mesh position={[0, -1.5, 0.2]} rotation={[-Math.PI / 2, 0, 0]}>
-        <ringGeometry args={[1.1, 1.4, 56]} />
-        <meshBasicMaterial color={accent} transparent opacity={0.1} />
-      </mesh>
     </group>
   );
 }
@@ -720,7 +776,7 @@ export default function MiniObjectScene({
         minPolarAngle={Math.PI / 3.4}
         maxPolarAngle={Math.PI / 1.8}
       />
-      <Bounds fit clip observe margin={1.02}>
+      <Bounds fit clip observe margin={1.0}>
         <Float speed={1.4} rotationIntensity={0.25} floatIntensity={0.45}>
           <Model variant={variant} accent={accent} />
         </Float>

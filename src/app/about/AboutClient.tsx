@@ -264,14 +264,14 @@ export default function AboutClient() {
             command="~/about --infra"
             title="Under the hood"
             caption="The stack I reach for when a project needs to stay up: Linux, containers, queues, and boring reliable databases."
-            height="h-60"
+            height="h-72 md:h-80"
           />
           <MiniScenePanel
             variant="desk"
             command="~/about --workspace"
             title="The workspace"
             caption="Late-night builds, warm light, and a notebook that always has one more idea in it."
-            height="h-60"
+            height="h-72 md:h-80"
           />
         </div>
       </section>
