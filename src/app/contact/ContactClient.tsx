@@ -15,12 +15,29 @@ import {
 import { motion, AnimatePresence } from "framer-motion";
 import AmbientBackground from "../components/AmbientBackground";
 import MiniScenePanel from "../components/three/MiniScenePanel";
+import {
+  CONTACT_INTENTS,
+  JOB_TYPES,
+  PROJECT_BUDGETS,
+  PROJECT_TIMELINES,
+  PROJECT_TYPES,
+  intentDescriptions,
+  intentLabels,
+  type ContactIntent,
+} from "@/lib/contact";
 
 interface FormData {
   name: string;
   email: string;
   subject: string;
   message: string;
+  intent: ContactIntent;
+  projectType: string;
+  budget: string;
+  timeline: string;
+  companyName: string;
+  website: string;
+  jobType: string;
 }
 
 type FormStatus = "idle" | "loading" | "success" | "error";
@@ -37,20 +54,103 @@ const contactInfo = [
   { icon: FaMapMarkerAlt, label: "Location", value: "Accra, Ghana" },
 ];
 
-const formFields = [
-  { name: "name" as const, label: "Name", type: "text", placeholder: "enter your name...", required: true },
-  { name: "email" as const, label: "Email", type: "email", placeholder: "enter your email...", required: true },
-  { name: "subject" as const, label: "Subject", type: "text", placeholder: "enter subject...", required: false },
-  { name: "message" as const, label: "Message", type: "textarea", placeholder: "enter your message...", required: true },
-] as const;
+const initialForm: FormData = {
+  name: "",
+  email: "",
+  subject: "",
+  message: "",
+  intent: "hi",
+  projectType: "",
+  budget: "",
+  timeline: "",
+  companyName: "",
+  website: "",
+  jobType: "",
+};
+
+function FieldLabel({
+  htmlFor,
+  label,
+  required,
+  hint,
+}: {
+  htmlFor: string;
+  label: string;
+  required?: boolean;
+  hint?: string;
+}) {
+  return (
+    <label
+      htmlFor={htmlFor}
+      className="text-[10px] text-terminal-subtle uppercase mb-1.5 block tracking-wider"
+    >
+      {label}
+      {!required && <span className="text-terminal-soft"> (optional)</span>}
+      {hint && <span className="text-terminal-soft normal-case tracking-normal"> — {hint}</span>}
+    </label>
+  );
+}
+
+function SelectField({
+  id,
+  name,
+  value,
+  onChange,
+  onFocus,
+  onBlur,
+  options,
+  placeholder,
+  required,
+  focused,
+}: {
+  id: string;
+  name: string;
+  value: string;
+  onChange: (e: React.ChangeEvent<HTMLSelectElement>) => void;
+  onFocus: () => void;
+  onBlur: () => void;
+  options: readonly string[];
+  placeholder: string;
+  required?: boolean;
+  focused: boolean;
+}) {
+  return (
+    <div className="relative">
+      <span
+        className="absolute left-0 top-1/2 -translate-y-1/2 text-xs pointer-events-none transition-colors"
+        style={{ color: focused ? "var(--terminal-accent)" : "#666" }}
+      >
+        $
+      </span>
+      <select
+        id={id}
+        name={name}
+        value={value}
+        onChange={onChange}
+        onFocus={onFocus}
+        onBlur={onBlur}
+        required={required}
+        className="terminal-input pl-5 text-xs appearance-none cursor-pointer pr-8"
+        style={{ color: value ? undefined : "#666" }}
+      >
+        <option value="" disabled>
+          {placeholder}
+        </option>
+        {options.map((option) => (
+          <option key={option} value={option} className="bg-[#0a0a0a] text-terminal-text">
+            {option}
+          </option>
+        ))}
+      </select>
+      <span className="absolute right-0 top-1/2 -translate-y-1/2 text-[10px] text-terminal-subtle pointer-events-none">
+        ▾
+      </span>
+    </div>
+  );
+}
 
 export default function ContactClient() {
-  const [formData, setFormData] = useState<FormData>({
-    name: "",
-    email: "",
-    subject: "",
-    message: "",
-  });
+  const [formData, setFormData] = useState<FormData>(initialForm);
   const [honeypot, setHoneypot] = useState("");
   const [status, setStatus] = useState<FormStatus>("idle");
   const [statusError, setStatusError] = useState("");
@@ -59,6 +159,7 @@ export default function ContactClient() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setStatus("loading");
+    setStatusError("");
 
     try {
       const response = await fetch("/api/contact", {
@@ -73,8 +174,9 @@ export default function ContactClient() {
       }
 
       setStatus("success");
-      setFormData({ name: "", email: "", subject: "", message: "" });
-      setTimeout(() => setStatus("idle"), 4000);
+      setFormData((prev) => ({ ...initialForm, intent: prev.intent }));
+      setHoneypot("");
+      setTimeout(() => setStatus("idle"), 5000);
     } catch (err) {
       setStatusError(err instanceof Error ? err.message : "");
       setStatus("error");
@@ -83,13 +185,38 @@ export default function ContactClient() {
   };
 
   const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
   ) => {
-    setFormData((prev) => ({
-      ...prev,
-      [e.target.name]: e.target.value,
-    }));
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
   };
+
+  const setIntent = (intent: ContactIntent) => {
+    setFormData((prev) => ({ ...prev, intent }));
+    setStatus("idle");
+    setStatusError("");
+  };
+
+  const submitLabel =
+    formData.intent === "project"
+      ? "[send project inquiry]"
+      : formData.intent === "job"
+        ? "[send job inquiry]"
+        : "[send message]";
+
+  const successMessage =
+    formData.intent === "project"
+      ? "# project inquiry received! I'll review the details and get back to you within 24 hours."
+      : formData.intent === "job"
+        ? "# message received! I'll review the role details and get back to you soon."
+        : "# message sent successfully! I'll get back to you soon.";
+
+  const messagePlaceholder =
+    formData.intent === "project"
+      ? "Tell me what you're building, your goals, and what you need help with..."
+      : formData.intent === "job"
+        ? "Share the role, team, stack, and what you're looking for..."
+        : "enter your message...";
 
   return (
     <div className="pb-20">
@@ -127,7 +254,7 @@ export default function ContactClient() {
             </h1>
             <p className="text-sm md:text-base text-terminal-subtle leading-relaxed max-w-2xl">
               Have a project in mind, a role to fill, or just want to say hi?
-              Send a message and I&apos;ll get back to you as soon as possible.
+              Pick the right option below and I&apos;ll get back to you as soon as possible.
             </p>
             <hr className="terminal-separator" />
           </motion.div>
@@ -259,7 +386,9 @@ export default function ContactClient() {
         >
           <div className="flex items-center gap-2 mb-6">
             <span style={{ color: "var(--terminal-accent)" }} className="text-xs">$</span>
-            <span className="text-xs text-terminal-muted">mail --send --to hollali</span>
+            <span className="text-xs text-terminal-muted">
+              mail --send --to hollali{formData.intent !== "hi" ? ` --${formData.intent}` : ""}
+            </span>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-5">
@@ -267,75 +396,304 @@ export default function ContactClient() {
               <label htmlFor="company">Company</label>
               <input id="company" name="company" type="text" tabIndex={-1} autoComplete="off" value={honeypot} onChange={(e) => setHoneypot(e.target.value)} />
             </div>
+
+            {/* Intent selector */}
+            <div>
+              <p className="text-[10px] text-terminal-subtle uppercase mb-2 tracking-wider">
+                What&apos;s this about?
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                {CONTACT_INTENTS.map((intent) => {
+                  const active = formData.intent === intent;
+                  return (
+                    <button
+                      key={intent}
+                      type="button"
+                      onClick={() => setIntent(intent)}
+                      className="text-left px-3 py-2.5 border text-xs transition-colors cursor-pointer"
+                      style={{
+                        borderColor: active ? "var(--terminal-accent)" : "#2a2a2a",
+                        color: active ? "var(--terminal-accent)" : "#a0a0a0",
+                        background: active ? "color-mix(in srgb, var(--terminal-accent) 8%, transparent)" : "transparent",
+                      }}
+                      aria-pressed={active}
+                    >
+                      <span className="block font-mono">
+                        {active ? "> " : "$ "}
+                        {intentLabels[intent]}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+              <p className="mt-2 text-[11px] text-terminal-subtle">
+                <span style={{ color: "var(--terminal-accent)" }}>#</span> {intentDescriptions[formData.intent]}
+              </p>
+            </div>
+
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-              {formFields.slice(0, 2).map((field) => (
-                <div key={field.name}>
-                  <label
-                    htmlFor={field.name}
-                    className="text-[10px] text-terminal-subtle uppercase mb-1.5 block tracking-wider"
+              <div>
+                <FieldLabel htmlFor="name" label="Name" required />
+                <div className="relative">
+                  <span
+                    className="absolute left-0 top-1/2 -translate-y-1/2 text-xs pointer-events-none transition-colors"
+                    style={{ color: focusField === "name" ? "var(--terminal-accent)" : "#666" }}
                   >
-                    {field.label}
-                    {!field.required && <span className="text-terminal-soft"> (optional)</span>}
-                  </label>
+                    $
+                  </span>
+                  <input
+                    id="name"
+                    type="text"
+                    name="name"
+                    value={formData.name}
+                    onChange={handleChange}
+                    required
+                    className="terminal-input pl-5 text-xs"
+                    placeholder="enter your name..."
+                    onFocus={() => setFocusField("name")}
+                    onBlur={() => setFocusField(null)}
+                  />
+                </div>
+              </div>
+
+              <div>
+                <FieldLabel htmlFor="email" label="Email" required />
+                <div className="relative">
+                  <span
+                    className="absolute left-0 top-1/2 -translate-y-1/2 text-xs pointer-events-none transition-colors"
+                    style={{ color: focusField === "email" ? "var(--terminal-accent)" : "#666" }}
+                  >
+                    $
+                  </span>
+                  <input
+                    id="email"
+                    type="email"
+                    name="email"
+                    value={formData.email}
+                    onChange={handleChange}
+                    required
+                    className="terminal-input pl-5 text-xs"
+                    placeholder="enter your email..."
+                    onFocus={() => setFocusField("email")}
+                    onBlur={() => setFocusField(null)}
+                  />
+                </div>
+              </div>
+            </div>
+
+            <AnimatePresence mode="wait" initial={false}>
+              {formData.intent === "project" && (
+                <motion.div
+                  key="project-fields"
+                  initial={{ opacity: 0, y: -6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{ duration: 0.18 }}
+                  className="space-y-5"
+                >
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                    <div>
+                      <FieldLabel htmlFor="projectType" label="Project type" required />
+                      <SelectField
+                        id="projectType"
+                        name="projectType"
+                        value={formData.projectType}
+                        onChange={handleChange}
+                        onFocus={() => setFocusField("projectType")}
+                        onBlur={() => setFocusField(null)}
+                        options={PROJECT_TYPES}
+                        placeholder="select project type..."
+                        required
+                        focused={focusField === "projectType"}
+                      />
+                    </div>
+                    <div>
+                      <FieldLabel htmlFor="budget" label="Budget range" required />
+                      <SelectField
+                        id="budget"
+                        name="budget"
+                        value={formData.budget}
+                        onChange={handleChange}
+                        onFocus={() => setFocusField("budget")}
+                        onBlur={() => setFocusField(null)}
+                        options={PROJECT_BUDGETS}
+                        placeholder="select budget range..."
+                        required
+                        focused={focusField === "budget"}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                    <div>
+                      <FieldLabel htmlFor="timeline" label="Timeline" required />
+                      <SelectField
+                        id="timeline"
+                        name="timeline"
+                        value={formData.timeline}
+                        onChange={handleChange}
+                        onFocus={() => setFocusField("timeline")}
+                        onBlur={() => setFocusField(null)}
+                        options={PROJECT_TIMELINES}
+                        placeholder="select timeline..."
+                        required
+                        focused={focusField === "timeline"}
+                      />
+                    </div>
+                    <div>
+                      <FieldLabel htmlFor="companyName" label="Company / project name" />
+                      <div className="relative">
+                        <span
+                          className="absolute left-0 top-1/2 -translate-y-1/2 text-xs pointer-events-none transition-colors"
+                          style={{ color: focusField === "companyName" ? "var(--terminal-accent)" : "#666" }}
+                        >
+                          $
+                        </span>
+                        <input
+                          id="companyName"
+                          type="text"
+                          name="companyName"
+                          value={formData.companyName}
+                          onChange={handleChange}
+                          className="terminal-input pl-5 text-xs"
+                          placeholder="company or project name..."
+                          onFocus={() => setFocusField("companyName")}
+                          onBlur={() => setFocusField(null)}
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div>
+                    <FieldLabel htmlFor="website" label="Reference / website" hint="https://..." />
+                    <div className="relative">
+                      <span
+                        className="absolute left-0 top-1/2 -translate-y-1/2 text-xs pointer-events-none transition-colors"
+                        style={{ color: focusField === "website" ? "var(--terminal-accent)" : "#666" }}
+                      >
+                        $
+                      </span>
+                      <input
+                        id="website"
+                        type="url"
+                        name="website"
+                        value={formData.website}
+                        onChange={handleChange}
+                        className="terminal-input pl-5 text-xs"
+                        placeholder="https://example.com"
+                        onFocus={() => setFocusField("website")}
+                        onBlur={() => setFocusField(null)}
+                      />
+                    </div>
+                  </div>
+                </motion.div>
+              )}
+
+              {formData.intent === "job" && (
+                <motion.div
+                  key="job-fields"
+                  initial={{ opacity: 0, y: -6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{ duration: 0.18 }}
+                  className="space-y-5"
+                >
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                    <div>
+                      <FieldLabel htmlFor="jobType" label="Role type" required />
+                      <SelectField
+                        id="jobType"
+                        name="jobType"
+                        value={formData.jobType}
+                        onChange={handleChange}
+                        onFocus={() => setFocusField("jobType")}
+                        onBlur={() => setFocusField(null)}
+                        options={JOB_TYPES}
+                        placeholder="select role type..."
+                        required
+                        focused={focusField === "jobType"}
+                      />
+                    </div>
+                    <div>
+                      <FieldLabel htmlFor="companyName" label="Company / team" />
+                      <div className="relative">
+                        <span
+                          className="absolute left-0 top-1/2 -translate-y-1/2 text-xs pointer-events-none transition-colors"
+                          style={{ color: focusField === "companyName" ? "var(--terminal-accent)" : "#666" }}
+                        >
+                          $
+                        </span>
+                        <input
+                          id="companyName"
+                          type="text"
+                          name="companyName"
+                          value={formData.companyName}
+                          onChange={handleChange}
+                          className="terminal-input pl-5 text-xs"
+                          placeholder="company or team name..."
+                          onFocus={() => setFocusField("companyName")}
+                          onBlur={() => setFocusField(null)}
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div>
+                    <FieldLabel htmlFor="timeline" label="Start timeline" />
+                    <SelectField
+                      id="timeline"
+                      name="timeline"
+                      value={formData.timeline}
+                      onChange={handleChange}
+                      onFocus={() => setFocusField("timeline")}
+                      onBlur={() => setFocusField(null)}
+                      options={PROJECT_TIMELINES}
+                      placeholder="select timeline (optional)..."
+                      focused={focusField === "timeline"}
+                    />
+                  </div>
+                </motion.div>
+              )}
+
+              {formData.intent === "hi" && (
+                <motion.div
+                  key="hi-fields"
+                  initial={{ opacity: 0, y: -6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{ duration: 0.18 }}
+                >
+                  <FieldLabel htmlFor="subject" label="Subject" />
                   <div className="relative">
                     <span
                       className="absolute left-0 top-1/2 -translate-y-1/2 text-xs pointer-events-none transition-colors"
-                      style={{ color: focusField === field.name ? "var(--terminal-accent)" : "#666" }}
+                      style={{ color: focusField === "subject" ? "var(--terminal-accent)" : "#666" }}
                     >
                       $
                     </span>
                     <input
-                      id={field.name}
-                      type={field.type}
-                      name={field.name}
-                      value={formData[field.name]}
+                      id="subject"
+                      type="text"
+                      name="subject"
+                      value={formData.subject}
                       onChange={handleChange}
-                      required={field.required}
                       className="terminal-input pl-5 text-xs"
-                      placeholder={field.placeholder}
-                      onFocus={() => setFocusField(field.name)}
+                      placeholder="enter subject..."
+                      onFocus={() => setFocusField("subject")}
                       onBlur={() => setFocusField(null)}
                     />
                   </div>
-                </div>
-              ))}
-            </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
 
             <div>
-              <label
-                htmlFor="subject"
-                className="text-[10px] text-terminal-subtle uppercase mb-1.5 block tracking-wider"
-              >
-                Subject <span className="text-terminal-soft">(optional)</span>
-              </label>
-              <div className="relative">
-                <span
-                  className="absolute left-0 top-1/2 -translate-y-1/2 text-xs pointer-events-none transition-colors"
-                  style={{ color: focusField === "subject" ? "var(--terminal-accent)" : "#666" }}
-                >
-                  $
-                </span>
-                <input
-                  id="subject"
-                  type="text"
-                  name="subject"
-                  value={formData.subject}
-                  onChange={handleChange}
-                  className="terminal-input pl-5 text-xs"
-                  placeholder="enter subject..."
-                  onFocus={() => setFocusField("subject")}
-                  onBlur={() => setFocusField(null)}
-                />
-              </div>
-            </div>
-
-            <div>
-              <label
+              <FieldLabel
                 htmlFor="message"
-                className="text-[10px] text-terminal-subtle uppercase mb-1.5 block tracking-wider"
-              >
-                Message
-              </label>
+                label={formData.intent === "project" ? "Project details" : "Message"}
+                required
+                hint={formData.intent === "project" ? "goals, scope, links, anything useful" : undefined}
+              />
               <div className="relative">
                 <span
                   className="absolute left-0 top-2.5 text-xs pointer-events-none transition-colors"
@@ -351,7 +709,7 @@ export default function ContactClient() {
                   required
                   rows={5}
                   className="terminal-input pl-5 text-xs resize-none"
-                  placeholder="enter your message..."
+                  placeholder={messagePlaceholder}
                   onFocus={() => setFocusField("message")}
                   onBlur={() => setFocusField(null)}
                 />
@@ -379,7 +737,7 @@ export default function ContactClient() {
                 </>
               ) : (
                 <>
-                  <FaPaperPlane className="h-3 w-3" aria-hidden="true" /> [send message]
+                  <FaPaperPlane className="h-3 w-3" aria-hidden="true" /> {submitLabel}
                 </>
               )}
             </motion.button>
@@ -395,7 +753,7 @@ export default function ContactClient() {
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -5 }}
                 >
-                  # message sent successfully! I&apos;ll get back to you soon.
+                  {successMessage}
                 </motion.div>
               )}
               {status === "error" && (

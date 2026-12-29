@@ -147,7 +147,7 @@ const fadeInUp = {
 - **`About`** - Personal information and skills showcase
 - **`Projects`** - Portfolio projects with filtering; web projects render as a standalone 3D gaming laptop and mobile projects as an interactive iPhone mockup
 - **`Blog`** - Responsive article listing and post pages with a 3-column desktop reading layout (sticky TOC, centered prose, share/meta rail), related posts, a sticky progress bar, and tag filtering (click a tag or open `/blogs?tag=...`)
-- **`Contact`** - Contact form with validation
+- **`Contact`** - Intent-based contact form (say hi, project inquiry, or job opportunity) with structured project fields and validation
 - **`Footer`** - Social links and additional navigation
 - **`GlobeScene`** - Interactive `react-globe.gl` customer globe (drag to rotate, scroll to zoom, click a city to fly to it, arrow keys / `+` `-` / `R` / `D` shortcuts)
 - **`SelectedWorkScene`** - 3D computer preview for selected work: click the monitor or keyboard to change screenshots, double-click to open the project link, HUD with prev/next counter, power, zoom, and camera reset, idle auto-rotate, crossfading screens, and arrow-key navigation (type `open` for the easter egg)

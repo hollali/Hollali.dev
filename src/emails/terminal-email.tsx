@@ -151,3 +151,83 @@ export function BlogEmail({
     </TerminalEmail>
   )
 }
+
+type ContactEmailProps = {
+  intent: 'hi' | 'project' | 'job'
+  name: string
+  email: string
+  subject?: string
+  message: string
+  projectType?: string
+  budget?: string
+  timeline?: string
+  companyName?: string
+  website?: string
+  jobType?: string
+}
+
+const intentTitle: Record<ContactEmailProps['intent'], string> = {
+  hi: 'New message',
+  project: 'New project inquiry',
+  job: 'New job opportunity',
+}
+
+function DetailRow({ label, value }: { label: string; value?: string }) {
+  if (!value) return null
+  return (
+    <Text style={{ margin: '0 0 8px', fontSize: '13px', lineHeight: '1.6', color: '#c9c9c9' }}>
+      <span style={{ color: '#8b8b8b' }}>{label}: </span>
+      <span style={{ color: '#e6e6e6' }}>{value}</span>
+    </Text>
+  )
+}
+
+export function ContactNotificationEmail(props: ContactEmailProps) {
+  const { intent, name, email, subject, message, projectType, budget, timeline, companyName, website, jobType } = props
+  const title = intentTitle[intent]
+  const preview = `${title} from ${name}`
+
+  return (
+    <TerminalEmail preview={preview}>
+      <Text style={styles.prompt}>$ ./contact --new --intent={intent}</Text>
+      <Text style={styles.output}>&gt; {title.toLowerCase()} received</Text>
+      <Heading style={styles.heading}>{title}</Heading>
+
+      <Section style={{ margin: '0 0 20px', padding: '16px', backgroundColor: '#111116', border: '1px solid #1f1f26', borderRadius: '8px' }}>
+        <DetailRow label="From" value={name} />
+        <DetailRow label="Email" value={email} />
+        <DetailRow label="Intent" value={intentTitle[intent]} />
+        <DetailRow label="Subject" value={subject} />
+        <DetailRow label="Project type" value={projectType} />
+        <DetailRow label="Budget" value={budget} />
+        <DetailRow label="Timeline" value={timeline} />
+        <DetailRow label="Role type" value={jobType} />
+        <DetailRow label="Company" value={companyName} />
+        {website ? (
+          <Text style={{ margin: '0 0 8px', fontSize: '13px', lineHeight: '1.6', color: '#c9c9c9' }}>
+            <span style={{ color: '#8b8b8b' }}>Website: </span>
+            <Link href={website} style={styles.link}>{website}</Link>
+          </Text>
+        ) : null}
+      </Section>
+
+      <Text style={{ ...styles.prompt, margin: '0 0 10px' }}>$ cat message.txt</Text>
+      <Section style={{ margin: '0 0 20px', padding: '16px', backgroundColor: '#0f0f13', borderLeft: `3px solid ${accent}`, borderRadius: '4px' }}>
+        <Text style={{ margin: 0, fontSize: '14px', lineHeight: '1.75', color: '#d6d6d6', whiteSpace: 'pre-wrap' }}>
+          {message}
+        </Text>
+      </Section>
+
+      <Section style={{ margin: '0 0 8px' }}>
+        <Link href={`mailto:${email}?subject=${encodeURIComponent(`Re: ${subject || title}`)}`} style={styles.button}>
+          [Reply to {name} →]
+        </Link>
+      </Section>
+
+      <Hr style={{ borderColor: '#1f1f26', margin: '24px 0 0' }} />
+      <Text style={styles.footer}>
+        # sent from the contact form at hollali.dev · reply directly to this email
+      </Text>
+    </TerminalEmail>
+  )
+}
