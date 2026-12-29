@@ -264,56 +264,69 @@ export default function ContactClient() {
       {/* Quick contact strip */}
       <div className="max-w-6xl mx-auto px-4 mb-8">
         <motion.div
-          className="terminal-card py-4!"
+          className="terminal-card p-0! overflow-hidden"
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1 }}
         >
-          <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-            <div className="flex flex-wrap gap-x-5 gap-y-3">
-              {contactInfo.map((item) => (
-                <div key={item.label} className="flex items-center gap-2 min-w-0">
-                  <span
-                    className="h-7 w-7 flex items-center justify-center border border-[#2a2a2a] shrink-0"
-                    style={{ color: "var(--terminal-accent)" }}
-                  >
-                    <item.icon className="h-3.5 w-3.5" aria-hidden="true" />
-                  </span>
-                  <div className="min-w-0">
-                    <div className="text-[10px] text-terminal-subtle uppercase tracking-wider leading-none mb-1">
-                      {item.label}
+          <div className="grid gap-px bg-[#2a2a2a] md:grid-cols-[minmax(0,1fr)_auto]">
+            <div className="bg-[#141414] px-4 py-4 md:px-5">
+              <div className="text-[10px] uppercase tracking-wider text-terminal-subtle mb-3">
+                <span style={{ color: "var(--terminal-accent)" }}>#</span> direct_contact
+              </div>
+              <div className="grid gap-3 sm:grid-cols-3">
+                {contactInfo.map((item) => (
+                  <div key={item.label} className="flex items-start gap-3 min-w-0">
+                    <span
+                      className="mt-0.5 h-8 w-8 flex items-center justify-center border shrink-0"
+                      style={{
+                        color: "var(--terminal-accent)",
+                        borderColor: "color-mix(in srgb, var(--terminal-accent) 28%, #2a2a2a)",
+                        background: "color-mix(in srgb, var(--terminal-accent) 6%, transparent)",
+                      }}
+                    >
+                      <item.icon className="h-3.5 w-3.5" aria-hidden="true" />
+                    </span>
+                    <div className="min-w-0">
+                      <div className="text-[10px] text-terminal-subtle uppercase tracking-wider leading-none mb-1.5">
+                        {item.label}
+                      </div>
+                      {"href" in item && item.href ? (
+                        <a
+                          href={item.href}
+                          className="text-xs text-terminal-text hover:text-[var(--terminal-accent)] transition-colors break-all"
+                        >
+                          {item.value}
+                        </a>
+                      ) : (
+                        <span className="text-xs text-terminal-text">{item.value}</span>
+                      )}
                     </div>
-                    {"href" in item && item.href ? (
-                      <a
-                        href={item.href}
-                        className="text-xs text-terminal-text hover:text-[var(--terminal-accent)] transition-colors break-all"
-                      >
-                        {item.value}
-                      </a>
-                    ) : (
-                      <span className="text-xs text-terminal-text">{item.value}</span>
-                    )}
                   </div>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 md:justify-end">
-              <span className="text-[10px] uppercase tracking-wider text-terminal-subtle mr-1">connect/</span>
-              {socials.map((s) => (
-                <a
-                  key={s.label}
-                  href={s.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={s.label}
-                  className="terminal-btn text-xs flex items-center gap-2 px-3 py-2 cursor-pointer
-                    hover:text-[var(--terminal-accent)] hover:border-[var(--terminal-accent)] transition-colors"
-                >
-                  <s.icon className="h-3.5 w-3.5" aria-hidden="true" />
-                  {s.label}
-                </a>
-              ))}
+            <div className="bg-[#141414] px-4 py-4 md:px-5 md:min-w-[260px]">
+              <div className="text-[10px] uppercase tracking-wider text-terminal-subtle mb-3">
+                <span style={{ color: "var(--terminal-accent)" }}>#</span> connect
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {socials.map((s) => (
+                  <a
+                    key={s.label}
+                    href={s.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={s.label}
+                    className="terminal-btn text-xs flex items-center gap-2 px-3 py-2 cursor-pointer
+                      hover:text-[var(--terminal-accent)] hover:border-[var(--terminal-accent)] transition-colors"
+                  >
+                    <s.icon className="h-3.5 w-3.5" aria-hidden="true" />
+                    {s.label}
+                  </a>
+                ))}
+              </div>
             </div>
           </div>
         </motion.div>
@@ -322,17 +335,25 @@ export default function ContactClient() {
       <div className="max-w-6xl mx-auto px-4 grid gap-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:items-start">
         {/* Form */}
         <motion.div
-          className="terminal-card"
+          className="terminal-card p-0! overflow-hidden"
           initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.15 }}
         >
-          <div className="flex items-center gap-2 mb-6">
-            <span style={{ color: "var(--terminal-accent)" }} className="text-xs">$</span>
-            <span className="text-xs text-terminal-muted">
-              mail --send --to hollali{formData.intent !== "hi" ? ` --${formData.intent}` : ""}
-            </span>
+          <div className="border-b border-[#2a2a2a] px-5 py-4 md:px-6">
+            <div className="flex items-center gap-2 mb-2">
+              <span style={{ color: "var(--terminal-accent)" }} className="text-xs">$</span>
+              <span className="text-xs text-terminal-muted">
+                mail --send --to hollali{formData.intent !== "hi" ? ` --${formData.intent}` : ""}
+              </span>
+            </div>
+            <h2 className="text-base md:text-lg font-bold text-terminal-text">Send a message</h2>
+            <p className="text-xs text-terminal-subtle mt-1">
+              Pick the intent, fill the details, and I’ll get a structured email.
+            </p>
           </div>
+
+          <div className="px-5 py-5 md:px-6 md:py-6">
 
           <form onSubmit={handleSubmit} className="space-y-5">
             <div className="absolute h-0 w-0 overflow-hidden" aria-hidden="true">
@@ -342,9 +363,12 @@ export default function ContactClient() {
 
             {/* Intent selector */}
             <div>
-              <p className="text-[10px] text-terminal-subtle uppercase mb-2 tracking-wider">
-                What&apos;s this about?
-              </p>
+              <div className="flex items-center justify-between gap-3 mb-2">
+                <p className="text-[10px] text-terminal-subtle uppercase tracking-wider">
+                  What&apos;s this about?
+                </p>
+                <span className="text-[10px] text-terminal-faint font-mono">select_one</span>
+              </div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                 {CONTACT_INTENTS.map((intent) => {
                   const active = formData.intent === intent;
@@ -353,23 +377,26 @@ export default function ContactClient() {
                       key={intent}
                       type="button"
                       onClick={() => setIntent(intent)}
-                      className="text-left px-3 py-2.5 border text-xs transition-colors cursor-pointer"
+                      className="text-left px-3 py-3 border text-xs transition-all cursor-pointer"
                       style={{
                         borderColor: active ? "var(--terminal-accent)" : "#2a2a2a",
-                        color: active ? "var(--terminal-accent)" : "#a0a0a0",
-                        background: active ? "color-mix(in srgb, var(--terminal-accent) 8%, transparent)" : "transparent",
+                        color: active ? "var(--terminal-accent)" : "#b0b0b0",
+                        background: active
+                          ? "color-mix(in srgb, var(--terminal-accent) 10%, transparent)"
+                          : "#101010",
+                        boxShadow: active ? "inset 0 0 0 1px color-mix(in srgb, var(--terminal-accent) 25%, transparent)" : "none",
                       }}
                       aria-pressed={active}
                     >
                       <span className="block font-mono">
-                        {active ? "> " : "$ "}
+                        <span style={{ opacity: active ? 1 : 0.55 }}>{active ? ">" : "$"}</span>{" "}
                         {intentLabels[intent]}
                       </span>
                     </button>
                   );
                 })}
               </div>
-              <p className="mt-2 text-[11px] text-terminal-subtle">
+              <p className="mt-3 text-[11px] text-terminal-subtle border-l border-[#2a2a2a] pl-3">
                 <span style={{ color: "var(--terminal-accent)" }}>#</span> {intentDescriptions[formData.intent]}
               </p>
             </div>
@@ -391,6 +418,8 @@ export default function ContactClient() {
                     value={formData.name}
                     onChange={handleChange}
                     required
+                    autoComplete="name"
+                    maxLength={80}
                     className="terminal-input pl-5 text-xs"
                     placeholder="enter your name..."
                     onFocus={() => setFocusField("name")}
@@ -415,6 +444,8 @@ export default function ContactClient() {
                     value={formData.email}
                     onChange={handleChange}
                     required
+                    autoComplete="email"
+                    maxLength={254}
                     className="terminal-input pl-5 text-xs"
                     placeholder="enter your email..."
                     onFocus={() => setFocusField("email")}
@@ -522,6 +553,8 @@ export default function ContactClient() {
                         name="website"
                         value={formData.website}
                         onChange={handleChange}
+                        autoComplete="url"
+                        maxLength={200}
                         className="terminal-input pl-5 text-xs"
                         placeholder="https://example.com"
                         onFocus={() => setFocusField("website")}
@@ -650,14 +683,20 @@ export default function ContactClient() {
                   value={formData.message}
                   onChange={handleChange}
                   required
-                  rows={5}
-                  className="terminal-input pl-5 text-xs resize-none"
+                  minLength={10}
+                  maxLength={5000}
+                  rows={6}
+                  className="terminal-input pl-5 text-xs resize-none leading-relaxed"
                   placeholder={messagePlaceholder}
                   onFocus={() => setFocusField("message")}
                   onBlur={() => setFocusField(null)}
                 />
               </div>
             </div>
+
+            <p className="text-[11px] text-terminal-subtle">
+              <span style={{ color: "var(--terminal-accent)" }}>#</span> no spam — I’ll reply to your email within 24 hours.
+            </p>
 
             <motion.button
               type="submit"
@@ -713,20 +752,21 @@ export default function ContactClient() {
               )}
             </AnimatePresence>
           </form>
+          </div>
         </motion.div>
 
         {/* Sidebar */}
         <aside className="space-y-4 lg:sticky lg:top-6">
           <motion.div
-            className="terminal-card py-5!"
+            className="terminal-card p-0! overflow-hidden"
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
           >
-            <div className="flex items-center gap-2 mb-4">
+            <div className="px-5 py-4 border-b border-[#2a2a2a] flex items-center gap-2">
               <span className="relative flex h-2 w-2">
                 <span
-                  className="absolute inline-flex h-full w-full rounded-full"
+                  className="absolute inline-flex h-full w-full rounded-full opacity-75"
                   style={{ background: "var(--terminal-accent)" }}
                 />
                 <span
@@ -737,16 +777,16 @@ export default function ContactClient() {
               <span className="text-xs text-terminal-text">system_online</span>
               <span className="text-xs text-[#22c55e] ml-auto">[OK]</span>
             </div>
-            <dl className="space-y-2 text-xs">
-              <div className="flex justify-between">
+            <dl className="divide-y divide-[#2a2a2a] text-xs">
+              <div className="flex items-center justify-between px-5 py-3">
                 <dt className="text-terminal-subtle">availability</dt>
                 <dd style={{ color: "var(--terminal-accent)" }}>open</dd>
               </div>
-              <div className="flex justify-between">
+              <div className="flex items-center justify-between px-5 py-3">
                 <dt className="text-terminal-subtle">response time</dt>
                 <dd className="text-terminal-text">&lt; 24 hours</dd>
               </div>
-              <div className="flex justify-between">
+              <div className="flex items-center justify-between px-5 py-3">
                 <dt className="text-terminal-subtle">timezone</dt>
                 <dd className="text-terminal-text">GMT+0 (Accra)</dd>
               </div>
