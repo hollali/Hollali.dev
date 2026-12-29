@@ -44,6 +44,45 @@ test("map of commands in nav navigates to /contact", async ({ page }) => {
   await expect(page).toHaveURL(/\/contact/);
 });
 
+test.describe("mobile navigation dropdown", () => {
+  test.use({ viewport: { width: 375, height: 667 } });
+
+  test("opens, lists links, and navigates", async ({ page }) => {
+    await page.goto("/");
+    const toggle = page.getByRole("button", { name: /open menu/i });
+    await expect(toggle).toBeVisible();
+    await toggle.click();
+
+    const menu = page.locator("#mobile-menu");
+    await expect(menu).toBeVisible();
+    const contactLink = menu.getByRole("link", { name: /contact/i });
+    await expect(contactLink).toBeVisible();
+
+    await contactLink.click();
+    await expect(page).toHaveURL(/\/contact/);
+    await expect(menu).toBeHidden();
+  });
+
+  test("escape closes the menu and returns focus to the toggle", async ({ page }) => {
+    await page.goto("/");
+    const toggle = page.getByRole("button", { name: /open menu/i });
+    await toggle.click();
+    await expect(page.locator("#mobile-menu")).toBeVisible();
+
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#mobile-menu")).toBeHidden();
+    await expect(toggle).toBeFocused();
+  });
+
+  test("marks the current page as active", async ({ page }) => {
+    await page.goto("/about");
+    await page.getByRole("button", { name: /open menu/i }).click();
+    await expect(
+      page.locator("#mobile-menu").getByRole("link", { name: /about/i })
+    ).toHaveAttribute("aria-current", "page");
+  });
+});
+
 test("unknown blog slug serves themed 404", async ({ page }) => {
   const response = await page.goto("/blogs/this-post-does-not-exist");
   expect([200, 404]).toContain(response?.status());

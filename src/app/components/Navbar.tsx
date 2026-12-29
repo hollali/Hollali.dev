@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useTheme, type TerminalMode } from "../context/ThemeContext";
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -25,11 +26,24 @@ export default function Navbar() {
   const { mode, toggleMode, setMode } = useTheme();
   const [open, setOpen] = useState(false);
   const navRef = useRef<HTMLElement>(null);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const pathname = usePathname();
+
+  const isActive = (href: string) =>
+    href === "/" ? pathname === "/" : pathname.startsWith(href);
+
+  // Close the menu whenever the route changes.
+  useEffect(() => {
+    setOpen(false);
+  }, [pathname]);
 
   useEffect(() => {
     if (!open) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
+      if (e.key === "Escape") {
+        setOpen(false);
+        toggleRef.current?.focus();
+      }
     };
     const onPointerDown = (e: PointerEvent) => {
       if (!navRef.current?.contains(e.target as Node)) setOpen(false);
@@ -64,7 +78,12 @@ export default function Navbar() {
                 key={item.href}
                 href={item.href}
                 className="hover:opacity-80 transition-opacity"
-                style={{ color: 'var(--terminal-accent)' }}
+                style={{
+                  color: 'var(--terminal-accent)',
+                  textDecoration: isActive(item.href) ? 'underline' : 'none',
+                  textUnderlineOffset: '4px',
+                }}
+                aria-current={isActive(item.href) ? 'page' : undefined}
               >
                 {item.label}
               </Link>
@@ -100,8 +119,9 @@ export default function Navbar() {
           </button>
 
           <button
+            ref={toggleRef}
             onClick={() => setOpen(!open)}
-            className="md:hidden hover:opacity-80 transition-opacity"
+            className="md:hidden inline-flex items-center justify-center min-h-9 min-w-9 -my-1 px-1.5 hover:opacity-80 transition-opacity"
             style={{ color: 'var(--terminal-accent)' }}
             aria-expanded={open}
             aria-controls="mobile-menu"
@@ -120,11 +140,13 @@ export default function Navbar() {
         {open && (
           <motion.div
             id="mobile-menu"
-            className="md:hidden border-b border-[#2a2a2a] p-2 space-y-1 overflow-hidden"
+            className="md:hidden border-b border-[#2a2a2a] p-2 space-y-1 overflow-y-auto max-h-[70dvh]"
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.2 }}
+            aria-hidden={!open}
+            inert={!open}
           >
             {menuItems.map((item) => (
               <motion.div
@@ -135,8 +157,12 @@ export default function Navbar() {
               >
                 <Link
                   href={item.href}
-                  className="block px-2 py-1 text-sm hover:opacity-80 transition-opacity"
-                  style={{ color: 'var(--terminal-accent)' }}
+                  className="flex items-center min-h-11 px-3 py-2.5 text-sm rounded-sm hover:bg-white/5 active:bg-white/10 transition-colors"
+                  style={{
+                    color: 'var(--terminal-accent)',
+                    backgroundColor: isActive(item.href) ? 'rgba(255,255,255,0.06)' : undefined,
+                  }}
+                  aria-current={isActive(item.href) ? 'page' : undefined}
                   onClick={() => setOpen(false)}
                 >
                   $ cd {item.label}
