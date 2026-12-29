@@ -60,7 +60,7 @@ export const metadata: Metadata = {
     siteName: "Hollali Portfolio",
     locale: "en_US",
     type: "website",
-    images: [{ url: "/api/og", width: 1200, height: 630 }],
+    images: [{ url: "/api/og", width: 1200, height: 630, alt: "Hollali Kelvin — Software Engineer portfolio" }],
   },
   twitter: {
     card: "summary_large_image",

@@ -2,9 +2,9 @@
 
 Personal portfolio of Hollali Kelvin ([hollali.dev](https://hollali.dev)): projects, blog, and resume built with Next.js, TypeScript, Tailwind CSS, Sanity CMS, and Framer Motion.
 
-![Next.js](https://img.shields.io/badge/Next.js-13+-black?style=flat-square&logo=next.js)
-![TypeScript](https://img.shields.io/badge/TypeScript-4.5+-blue?style=flat-square&logo=typescript)
-![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-3.0+-06B6D4?style=flat-square&logo=tailwindcss)
+![Next.js](https://img.shields.io/badge/Next.js-16-black?style=flat-square&logo=next.js)
+![TypeScript](https://img.shields.io/badge/TypeScript-5+-blue?style=flat-square&logo=typescript)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-4-06B6D4?style=flat-square&logo=tailwindcss)
 ![Framer Motion](https://img.shields.io/badge/Framer%20Motion-Latest-FF0055?style=flat-square&logo=framer)
 ![License](https://img.shields.io/badge/License-MIT-green?style=flat-square)
 
@@ -25,12 +25,12 @@ Personal portfolio of Hollali Kelvin ([hollali.dev](https://hollali.dev)): proje
 
 ### ⚡ **Performance & Tech**
 
-- **Next.js 13+** - Latest features with App Router
+- **Next.js 16** - App Router, metadata API, and on-demand revalidation
 - **TypeScript** - Type-safe development experience
-- **Tailwind CSS** - Utility-first CSS framework
+- **Tailwind CSS 4** - Utility-first CSS framework
 - **Framer Motion** - Smooth, performant animations
 - **Sanity CMS** - Projects and blogs managed in Sanity, with 60-second ISR and webhook-triggered revalidation
-- **SEO Optimized** - Meta tags, structured data, and sitemap generation
+- **SEO Optimized** - Meta tags, structured data, sitemap, and dynamic Open Graph images
 
 ### 🔧 **Developer Experience**
 
@@ -231,7 +231,7 @@ Both endpoints are rate limited. The response is intentionally identical whether
 
 Page metadata is defined with Next.js `metadata` exports in `src/app/layout.tsx` and each page. Set `NEXT_PUBLIC_SITE_URL` for canonical URLs, the sitemap, the RSS feed, and newsletter confirmation links.
 
-Open Graph / Twitter card images are rendered on demand by `/api/og` (`?title=` customizes the text), which is referenced from the root metadata and blog post metadata.
+Open Graph / Twitter card images are rendered on demand by `/api/og` (branded default card; `?title=` renders a per-post share card), which is referenced from the root metadata and blog post metadata.
 
 Google Search Console site verification is served from `public/google2e9719c9585ab664.html` (HTML file method); keep that file in place after verifying, and submit `https://<your-domain>/sitemap.xml` in Search Console.
 
