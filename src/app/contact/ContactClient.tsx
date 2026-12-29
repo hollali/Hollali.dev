@@ -221,7 +221,7 @@ export default function ContactClient() {
   return (
     <div className="pb-20">
       {/* Header */}
-      <section className="relative overflow-hidden pt-14 pb-8 md:pt-20 md:pb-10">
+      <section className="relative overflow-hidden pt-14 pb-10 md:pt-20 md:pb-12">
         <AmbientBackground />
         <div className="relative z-10 max-w-6xl mx-auto px-4">
           <motion.div
@@ -261,13 +261,71 @@ export default function ContactClient() {
         </div>
       </section>
 
+      {/* Quick contact strip */}
+      <div className="max-w-6xl mx-auto px-4 mb-8">
+        <motion.div
+          className="terminal-card py-4!"
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.1 }}
+        >
+          <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+            <div className="flex flex-wrap gap-x-5 gap-y-3">
+              {contactInfo.map((item) => (
+                <div key={item.label} className="flex items-center gap-2 min-w-0">
+                  <span
+                    className="h-7 w-7 flex items-center justify-center border border-[#2a2a2a] shrink-0"
+                    style={{ color: "var(--terminal-accent)" }}
+                  >
+                    <item.icon className="h-3.5 w-3.5" aria-hidden="true" />
+                  </span>
+                  <div className="min-w-0">
+                    <div className="text-[10px] text-terminal-subtle uppercase tracking-wider leading-none mb-1">
+                      {item.label}
+                    </div>
+                    {"href" in item && item.href ? (
+                      <a
+                        href={item.href}
+                        className="text-xs text-terminal-text hover:text-[var(--terminal-accent)] transition-colors break-all"
+                      >
+                        {item.value}
+                      </a>
+                    ) : (
+                      <span className="text-xs text-terminal-text">{item.value}</span>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 md:justify-end">
+              <span className="text-[10px] uppercase tracking-wider text-terminal-subtle mr-1">connect/</span>
+              {socials.map((s) => (
+                <a
+                  key={s.label}
+                  href={s.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={s.label}
+                  className="terminal-btn text-xs flex items-center gap-2 px-3 py-2 cursor-pointer
+                    hover:text-[var(--terminal-accent)] hover:border-[var(--terminal-accent)] transition-colors"
+                >
+                  <s.icon className="h-3.5 w-3.5" aria-hidden="true" />
+                  {s.label}
+                </a>
+              ))}
+            </div>
+          </div>
+        </motion.div>
+      </div>
+
       <div className="max-w-6xl mx-auto px-4 grid gap-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:items-start">
         {/* Form */}
         <motion.div
           className="terminal-card"
           initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2 }}
+          transition={{ delay: 0.15 }}
         >
           <div className="flex items-center gap-2 mb-6">
             <span style={{ color: "var(--terminal-accent)" }} className="text-xs">$</span>
@@ -657,20 +715,13 @@ export default function ContactClient() {
           </form>
         </motion.div>
 
-        {/* Info panel */}
-        <aside className="space-y-4 lg:sticky lg:top-6 order-2 lg:order-2">
-          <MiniScenePanel
-            variant="keyboard"
-            command="~/contact --keyboard"
-            title="start typing"
-            caption="Prefer a real keyboard? The form is right there."
-            height="h-52"
-          />
+        {/* Sidebar */}
+        <aside className="space-y-4 lg:sticky lg:top-6">
           <motion.div
             className="terminal-card py-5!"
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1 }}
+            transition={{ delay: 0.2 }}
           >
             <div className="flex items-center gap-2 mb-4">
               <span className="relative flex h-2 w-2">
@@ -688,10 +739,6 @@ export default function ContactClient() {
             </div>
             <dl className="space-y-2 text-xs">
               <div className="flex justify-between">
-                <dt className="text-terminal-subtle">uptime</dt>
-                <dd className="text-terminal-text">24/7</dd>
-              </div>
-              <div className="flex justify-between">
                 <dt className="text-terminal-subtle">availability</dt>
                 <dd style={{ color: "var(--terminal-accent)" }}>open</dd>
               </div>
@@ -706,70 +753,13 @@ export default function ContactClient() {
             </dl>
           </motion.div>
 
-          <motion.div
-            className="terminal-card py-5!"
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.18 }}
-          >
-            <div className="text-[10px] uppercase tracking-wider text-terminal-subtle mb-3">
-              contact_info/
-            </div>
-            <ul className="space-y-3">
-              {contactInfo.map((item) => (
-                <li key={item.label} className="flex items-start gap-3">
-                  <span
-                    className="mt-0.5 h-7 w-7 flex items-center justify-center border border-[#2a2a2a] shrink-0"
-                    style={{ color: "var(--terminal-accent)" }}
-                  >
-                    <item.icon className="h-3.5 w-3.5" aria-hidden="true" />
-                  </span>
-                  <div className="min-w-0">
-                    <div className="text-[10px] text-terminal-subtle uppercase tracking-wider">
-                      {item.label}
-                    </div>
-                    {"href" in item && item.href ? (
-                      <a
-                        href={item.href}
-                        className="text-xs text-terminal-text hover:text-[var(--terminal-accent)] transition-colors break-all"
-                      >
-                        {item.value}
-                      </a>
-                    ) : (
-                      <span className="text-xs text-terminal-text">{item.value}</span>
-                    )}
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </motion.div>
-
-          <motion.div
-            className="terminal-card py-4!"
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.26 }}
-          >
-            <div className="text-[10px] uppercase tracking-wider text-terminal-subtle mb-3">
-              connect/
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {socials.map((s) => (
-                <a
-                  key={s.label}
-                  href={s.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={s.label}
-                  className="terminal-btn text-xs flex items-center gap-2 px-3 py-2 cursor-pointer
-                    hover:text-[var(--terminal-accent)] hover:border-[var(--terminal-accent)] transition-colors"
-                >
-                  <s.icon className="h-3.5 w-3.5" aria-hidden="true" />
-                  {s.label}
-                </a>
-              ))}
-            </div>
-          </motion.div>
+          <MiniScenePanel
+            variant="keyboard"
+            command="~/contact --keyboard"
+            title="start typing"
+            caption="Prefer a real keyboard? The form is right there."
+            height="h-52"
+          />
         </aside>
       </div>
     </div>
